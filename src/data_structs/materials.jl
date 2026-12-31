@@ -9,6 +9,7 @@ import ..TASOPT: __TASOPTroot__
 
 export StructuralAlloy, Conductor, Insulator, ElectricSteel, 
 ThermalInsulator, thermal_conductivity
+export CompositeLaminate
 export resistivity, resxden
 
 const MaterialProperties = TOML.parsefile(joinpath(__TASOPTroot__,"material_data/MaterialProperties.toml"))
@@ -82,6 +83,69 @@ function StructuralAlloy(material::String; max_avg_stress = 1.1, safety_factor =
         end
     end
 
+end
+
+"""
+$TYPEDEF
+
+Cured carbon-fibre/epoxy laminate with orthotropic in-plane stiffness.
+Axis 1 is the tank axial direction and axis 2 is the hoop direction.
+
+$TYPEDFIELDS
+"""
+@kwdef struct CompositeLaminate
+    """Name"""
+    name::String = ""
+    """Density of the cured laminate, resin included [kg/m³]"""
+    ρ::Float64
+    """Axial Young's modulus [Pa]"""
+    E1::Float64
+    """Hoop Young's modulus [Pa]"""
+    E2::Float64
+    """Equivalent isotropic modulus for buckling formulas, √(E1 E2) [Pa]"""
+    E_eq::Float64
+    """Equivalent isotropic Poisson's ratio for buckling formulas, √(ν12 ν21) [-]"""
+    ν_eq::Float64
+    """Cured ply thickness [m]"""
+    t_ply::Float64
+    """Stacking sequence"""
+    layup::String
+    """Number of plies in the stacking sequence"""
+    plies_per_stack::Int
+    """Fibre volume fraction [-]"""
+    Vf::Float64
+end
+
+"""
+    CompositeLaminate(material::String)
+
+Outer constructor for `CompositeLaminate` types.
+Material specified needs to have the following data in the database:
+- density, E1, E2, E_equivalent_buckling, nu_equivalent_buckling, ply_thickness, layup, fiber_volume_fraction
+"""
+function CompositeLaminate(material::String)
+    haskey(MaterialProperties, material) ||
+        error("Cannot find $material in Material Properties database")
+    MatProp = MaterialProperties[material]
+    required = ("density", "E1", "E2", "E_equivalent_buckling", "nu_equivalent_buckling",
+                "ply_thickness", "layup", "fiber_volume_fraction")
+    missing_keys = [k for k in required if !haskey(MatProp, k)]
+    isempty(missing_keys) ||
+        error("$material is not a composite laminate; missing: $(join(missing_keys, ", "))")
+
+    layup = MatProp["layup"]
+    return CompositeLaminate(
+        name = material,
+        ρ = MatProp["density"],
+        E1 = MatProp["E1"],
+        E2 = MatProp["E2"],
+        E_eq = MatProp["E_equivalent_buckling"],
+        ν_eq = MatProp["nu_equivalent_buckling"],
+        t_ply = MatProp["ply_thickness"],
+        layup = layup,
+        plies_per_stack = length(split(strip(layup, ['[', ']']), '/')),
+        Vf = MatProp["fiber_volume_fraction"],
+    )
 end
 
 """

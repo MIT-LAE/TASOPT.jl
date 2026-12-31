@@ -285,3 +285,34 @@ density and 12% higher modulus, as well as other improved properties """
 [vacuum]
     density = 0.0
     conductivity_coeffs = [0.0]
+
+# Carbon-fibre/epoxy laminates (cured, resin included). Axis 1 is the tank axial direction, axis 2 the hoop direction.
+# Ply data: HexPly 8552 data sheet, SPG 196-P (IM7 plain weave), room temperature, dry:
+#   E1 = 85 GPa, E2 = 80 GPa, thickness 0.199 mm, fibre volume 55.57 %, laminate density 1560 kg/m3.
+# The data sheet has no ply shear modulus or Poisson's ratio. The laminate constants use G12 = 4.2 GPa and
+# nu12 = 0.0538 from a T700SC plain-weave ply (https://onlinelibrary.wiley.com/doi/10.1155/2021/5590448),
+# which is a different fibre. F0 is the 0/90 ply and F45 is the same ply rotated by 45 deg.
+# Laminate moduli come from classical lamination theory; test/unit_test_materials.jl repeats the calculation.
+[CFRP-IM7-8552-PW-0090]
+    description = "IM7/8552 plain-weave laminate, 80% 0/90 plies and 20% +/-45 plies"
+    source = "https://www.hexcel.com/wp-content/uploads/2025/12/HexPly_8552_eu_DataSheet1.pdf"
+    layup = "[F0/F0/F45/F0/F0]"
+    ply_thickness = 0.199e-3 #m
+    density = 1560.0 #kg/m3
+    fiber_volume_fraction = 0.5557
+    E1 = 76.0e9 #Pa
+    E2 = 72.1e9 #Pa
+    E_equivalent_buckling = 74.0e9 #Pa, sqrt(E1*E2)
+    nu_equivalent_buckling = 0.149 #sqrt(nu12*nu21)
+
+[CFRP-IM7-8552-PW-QI]
+    description = "IM7/8552 plain-weave laminate, 50% 0/90 plies and 50% +/-45 plies"
+    source = "https://www.hexcel.com/wp-content/uploads/2025/12/HexPly_8552_eu_DataSheet1.pdf"
+    layup = "[F0/F45/F45/F0]"
+    ply_thickness = 0.199e-3 #m
+    density = 1560.0 #kg/m3
+    fiber_volume_fraction = 0.5557
+    E1 = 59.0e9 #Pa
+    E2 = 56.8e9 #Pa
+    E_equivalent_buckling = 57.9e9 #Pa, sqrt(E1*E2)
+    nu_equivalent_buckling = 0.334 #sqrt(nu12*nu21)
