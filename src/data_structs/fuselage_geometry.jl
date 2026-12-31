@@ -32,6 +32,7 @@ function calculate_shell_geometry!(fuse::Fuselage, Δp::AbstractFloat)
 
     fuse.skin.thickness = Δp * R / fuse.skin.σ
     web_thickness = 2.0 * Δp * layout.bubble_center_y_offset / fuse.skin.σ
+    layout.thickness_webs = web_thickness #Used for the shell bending inertia in fusew!
 
     # Cross sectional areas
     A_skin = perimeter * fuse.skin.thickness

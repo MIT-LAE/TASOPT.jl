@@ -87,9 +87,9 @@ end
         end
     end
 
-    test_ac_off_design(ac, 1.0800347958058685, 152152.15193363777, 763293.7221007551)
+    test_ac_off_design(ac, 1.0761818383032584, 151609.3585184557, 759869.8640550585)
     
-    @test ac.parm[imPFEI] ≈ 0.9402313710034372 rtol=1e-4
+    @test ac.parm[imPFEI] ≈ 0.9370467792803994 rtol=1e-4
 end
 
 @testset "Wide sizing" verbose=true begin
@@ -115,7 +115,7 @@ end
 
     size_aircraft!(ac; printiter=false);
     
-    @test ac.parm[imPFEI] ≈ 0.8435990587821769 rtol=1e-4
+    @test ac.parm[imPFEI] ≈ 0.8414719133831889 rtol=1e-4
 
 end
 
@@ -128,6 +128,6 @@ end
 
     size_aircraft!(ac, iter=50; printiter=false);
     
-    @test ac.parm[imPFEI] ≈ 1.004242635781992 rtol=1e-4
+    @test ac.parm[imPFEI] ≈ 1.0024964580772404 rtol=1e-4
 
 end
