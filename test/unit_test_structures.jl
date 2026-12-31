@@ -42,12 +42,41 @@ using Random
             fuselage.weight,fuselage.moment,
             cabVol]
 
-  test_out = [0.0010592916489634418, 0.0012236016395195024, 0.0, 0.0009061565981319232, 18.465770971525686, 22.676674681482936, 2.361320105799576e9, 2.4685708558261826e10, 2.317349483950291e9, 2.4685708558261826e10, 1.5708404995400493e9, 1.6421853018493836e9, 20947.352673154768, 5667.810474837753, 11269.980000000001, 5018.7283576257105, 13415.796495703155, 14314.082074792976, 7380.9251468929015, 198042.1615045073, 3.6202612837849665e6, 414.54271063740043]
+  test_out = [0.0010592916489634418, 0.0012236016395195024, 0.0, 0.0009061565981319232, 18.465770971525686, 22.676674681482936, 2.936100820462654e9, 2.353614712893568e10, 2.317349483950291e9, 2.353614712893568e10, 1.5708404995400493e9, 1.6421853018493836e9, 20947.352673154768, 5667.810474837753, 11269.980000000001, 5018.7283576257105, 13415.796495703155, 13076.48888177334, 7380.9251468929015, 196804.56831148767, 3.5974081713267467e6, 414.54271063740043]
 
 # @test all(isapprox.(out, test_out))
 for i in 1:length(out)
   @test out[i] ≈ test_out[i]
 end
+
+# Shell bending inertia with a downward shift of the lower bubbles, against numerical integration of the skin arcs
+  input = TOML.parsefile(joinpath(TASOPT.__TASOPTroot__, "../example/defaults/default_input.toml"))
+  for (n_bubbles, y_offset) in ((1, 0.0), (2, 0.93), (3, 0.93))
+    geometry = input["Fuselage"]["Geometry"]
+    geometry["number_of_bubbles"] = n_bubbles
+    geometry["y_offset"] = y_offset
+    path = joinpath(mktempdir(), "bubbles.toml")
+    open(io -> TOML.print(io, input), path, "w")
+    fuse_bubble = TASOPT.read_aircraft_model(path).fuselage
+    TASOPT.fusew!(fuse_bubble, Nland, Wpaymax, Wengtail, nftanks,
+                  Waftfuel, Wftank_single, ltank, xftank_fuse, tank_placement, Δp,
+                  Whtail, Wvtail, rMh, rMv, Lhmax, Lvmax, bv, λv, nvtail,
+                  xhtail, xvtail, xwing, xwbox, cbox, xeng)
+
+    R = fuse_bubble.layout.radius
+    d = fuse_bubble.layout.bubble_lower_downward_shift / 2
+    n_webs = n_bubbles - 1
+    θfb = asin(y_offset / R)
+    rE = fuse_bubble.ratio_young_mod_fuse_bending
+    t_shell = fuse_bubble.skin.thickness * (1 + rE * fuse_bubble.weight_frac_stringers *
+              fuse_bubble.skin.ρ / fuse_bubble.bendingmaterial_h.ρ)
+    arc(a, b, N = 2000) = (b - a) / N * sum((R * sin(a + (i - 0.5) * (b - a) / N) + d)^2 for i in 1:N) * R * t_shell
+    t_web = 2 * Δp * y_offset / fuse_bubble.skin.σ
+    I_web = n_webs * (2 * (sqrt(R^2 - y_offset^2) + d))^3 / 12 * t_web
+    I_exact = 4 * arc(0, π/2) + 4 * n_webs * arc(π/2, π/2 + θfb) + I_web
+
+    @test fuse_bubble.shell.EIh / fuse_bubble.material.E ≈ I_exact rtol = 1e-4
+  end
 
 # end Fuselage weight
 

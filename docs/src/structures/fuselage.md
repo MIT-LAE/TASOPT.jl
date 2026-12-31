@@ -138,7 +138,7 @@ figure 2.
      \right.
      \nonumber \\[0.25em]
      &
-     \;\; + \; 8 n_{\rm fweb}\cos \theta_{\rm fb}\: (\Delta R_{\rm fuse}/2) \, R_{\rm fuse}
+     \;\; + \; 8 \left( 1 + n_{\rm fweb}\sin \theta_{\rm fb} \right) (\Delta R_{\rm fuse}/2) \, R_{\rm fuse}
      \nonumber \\[0.25em]
      &
      \left.
