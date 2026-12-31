@@ -520,6 +520,33 @@ end
 @test ac.fuselage.layout.x_cone_end ≈ 18.86903414400001
 @test ac.fuselage.layout.x_end ≈ 37.94760000000001
 
+#Test double decker height constraints and layout optimization
+fuse_dd = TASOPT.load_default_model().fuselage
+fuse_dd.n_decks = 2
+fuse_dd.layout.cross_section.radius = 3.5
+fuse_dd.layout.cross_section.bubble_lower_downward_shift = 0.1
+fuse_dd.layout.floor_depth = 0.2
+fuse_dd.cabin.unit_load_device = "LD3" #1.626 m high, 3.124 m wide base
+fuse_dd.cabin.floor_distance = 2.2
+fuse_dd.cabin.min_top_cabin_height = 2.0
+fuse_dd.cabin.exit_limit = 450
+
+#Cargo hold floor is sqrt((3.5 - 0.1524)^2 - (3.124/2)^2) = 2.960841 m below the lower bubble center
+hold_height(θ1) = 0.1 + 3.5*sin(θ1) + 2.960841 - 0.2
+for θ1 in (0.0, -0.2, -pi/4)
+    @test TASOPT.structures.MinCargoHeightConst([225.0, θ1], fuse_dd) ≈ 1 - hold_height(θ1)/1.626 atol = 1e-5
+end
+@test TASOPT.structures.MinCargoHeightConst([225.0, -0.2], fuse_dd) < 0 #LD3 fits
+@test hold_height(-1.3) < 0 #Main deck is below the cargo hold floor
+@test TASOPT.structures.MinCargoHeightConst([225.0, -1.3], fuse_dd) > 1 #Negative height must violate the constraint
+
+xopt, _ = TASOPT.structures.optimize_double_decker_cabin(fuse_dd)
+@test TASOPT.structures.MinCargoHeightConst(xopt, fuse_dd) <= 1e-5
+@test TASOPT.structures.MinCabinHeightConst(xopt, fuse_dd) <= 1e-5
+
+fuse_dd.layout.cross_section.radius = 3.0 #Too small for both an LD3 and a 2 m upper cabin
+@test_throws ErrorException TASOPT.structures.optimize_double_decker_cabin(fuse_dd)
+
 #Test minimum radius calculation
 Rmin = TASOPT.structures.find_minimum_radius_for_seats_per_row(5, ac_test)
 @test Rmin ≈ 1.7113052179793784

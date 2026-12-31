@@ -334,6 +334,11 @@ function optimize_double_decker_cabin(fuse)
     
     (minf,xopt,ret) = NLopt.optimize(opt, initial_x) #Solve optimization problem
 
+    #If no layout is feasible, NLopt returns the initial guess without throwing an error
+    if minf >= 1e6 || MinCargoHeightConst(xopt, fuse) > 1e-5 || MinCabinHeightConst(xopt, fuse) > 1e-5
+        error("No double-decker layout meets the minimum cargo hold and upper cabin heights for a fuselage radius of $(fuse.layout.radius) m")
+    end
+
     #Evaluate number of passengers per row in main cabin
     _, seats_per_row_main = find_double_decker_cabin_length(xopt, fuse)
 
@@ -341,7 +346,7 @@ function optimize_double_decker_cabin(fuse)
 end
 
 """
-    MinCargoHeightConst(x, fuse, minheight = 1.626, minwidth = 3.13)
+    MinCargoHeightConst(x, fuse, fuse_offset = 6.0*in_to_m)
 
 This function evaluates a minimum height constraint on the cargo hold. It returns a number less than or equal 0 if
 the constraint is met and a value greater than 0 if it is not.
@@ -349,11 +354,12 @@ the constraint is met and a value greater than 0 if it is not.
     **Inputs:**
     - `x::Vector{Float64}`: vector with optimization variables
     - `fuse::Fuselage`: structure with fuselage parameters
+    - `fuse_offset::Float64`: distance from outside of fuselage to inner usable space (accounts for insulation, wiring etc.).
 
     **Outputs:**
     - `constraint::Float64`: this is ≤0 if constraint is met and >0 if not
 """
-function MinCargoHeightConst(x, fuse)
+function MinCargoHeightConst(x, fuse, fuse_offset = 6.0*in_to_m)
     #Extract parameters
     θ1 = x[2]
     Rfuse = fuse.layout.radius
@@ -365,10 +371,13 @@ function MinCargoHeightConst(x, fuse)
     minheight = ULDdims[1]
     minwidth = ULDdims[2] #Base width
 
-    θcargo = -acos(minwidth/(2*Rfuse)) #Angle of cargo hold floor
-    hmax = dRfuse + Rfuse * (sin(θ1) - sin(θcargo)) #Maximum height of cargo hold
+    θcargo = -acos(minwidth/(2*(Rfuse-fuse_offset))) #Angle of cargo hold floor
+    #The main deck is at Rfuse*sin(θ1), as in find_floor_angles; the offset only applies to the cargo hold floor
+    hmax = dRfuse + Rfuse*sin(θ1) - (Rfuse-fuse_offset)*sin(θcargo) #Maximum height of cargo hold
+    hmax -= fuse.layout.floor_depth  # Accounting for main cabin floor thickness
 
-    constraint = minheight/hmax - 1.0 #Constraint has to be negative if hcargo > minheight
+    constraint = (minheight - hmax) / minheight #Constraint has to be negative if hcargo > minheight
+
     return constraint
 end
 
