@@ -143,7 +143,7 @@ density and 12% higher modulus, as well as other improved properties """
 
     source = "https://ntrs.nasa.gov/api/citations/20040086797/downloads/20040086797.pdf"
     density =  2600.0 #kg/m3
-    youngs_modulus = 78.4 #Pa
+    youngs_modulus = 78.4e9 #Pa
     shear_modulus = 28e9 #Pa
     poissons_ratio = 0.34
     YTS = 315e6 #Yield tensile strength

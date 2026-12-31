@@ -207,10 +207,10 @@ function size_outer_tank(fuse::Fuselage, fuse_tank::fuselage_tank, Winnertank::F
       Rfuse = fuse.layout.radius
       fuse_cs = fuse.layout.cross_section #Fuselage cross section
 
-      poiss = fuse_tank.inner_material.ν
-      Eouter = fuse_tank.inner_material.E
-      ρouter = fuse_tank.inner_material.ρ
-      UTSouter = fuse_tank.inner_material.UTS
+      poiss = fuse_tank.outer_material.ν
+      Eouter = fuse_tank.outer_material.E
+      ρouter = fuse_tank.outer_material.ρ
+      UTSouter = fuse_tank.outer_material.UTS
       ftankadd = fuse_tank.ftankadd
       ARtank = fuse_tank.ARtank
       θ_outer = fuse_tank.theta_outer
@@ -367,16 +367,17 @@ but this was more expensive and less robust than the brute-force approach.
     - `kmax::Float64`: Maximum value of the ratio ``k = 2πM/(WR)`` on ring circumference.
 """
 function stiffeners_bendingM(θ::Float64)
-      ϕlist = [θ; LinRange(1.1,1.2,21);pi] #Take advantage of known form of maximum
+      #|k| is largest at the support (ϕ = θ) or at a stationary point between 60 and 120 deg
+      ϕlist = [θ; LinRange(1.05,2.10,106); π]
       k = zeros(length(ϕlist))
 
       for (i,ϕ) in enumerate(ϕlist)
             if 0 ≤ ϕ < θ
-                  k[i] = 0.5*cos(ϕ) + ϕ*sin(ϕ) - (π - θ)*sin(θ) + cos(θ) + cos(ϕ)*(sin(θ)^2)
+                  k[i] = 0.5*cos(ϕ) + ϕ*sin(ϕ) - (π - θ)*sin(θ) + cos(θ) + cos(ϕ)*(sin(θ)^2) #Eq. (7.4) in Barron (1985)
             elseif θ ≤ ϕ ≤ π
-                  k[i] = 0.5*cos(ϕ) - (π - ϕ)*sin(ϕ) + θ  + cos(θ) + cos(ϕ)*(sin(θ)^2)
-                  #TODO this equation is Eq. (7.5) in Barron; however, this equation does not match the curves in Fig. 7.3
-                  #Suspect error in Barron.
+                  #Eq. (7.5) in Barron (1985) with a correction: the book prints θ where θ*sin(θ) is required
+                  #for the moment to be continuous with Eq. (7.4) at ϕ = θ
+                  k[i] = 0.5*cos(ϕ) - (π - ϕ)*sin(ϕ) + θ*sin(θ) + cos(θ) + cos(ϕ)*(sin(θ)^2)
             end
       end
       kmax, imax = findmax(abs.(k))

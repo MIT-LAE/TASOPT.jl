@@ -65,7 +65,7 @@ fuse.layout.cross_section.bubble_lower_downward_shift = 0.3
         TASOPT.tanksize!(ac, 1)
         inner_tank_mech = TASOPT.CryoTank.size_inner_tank(fuse, fuse_tank, fuse_tank.t_insul)
 
-        @test inner_tank_mech.Wtank       ≈ 60109.124334566346
+        @test inner_tank_mech.Wtank       ≈ 59964.00918004112
         @test inner_tank_mech.Winsul_sum  ≈ 38147.81559388217
         @test inner_tank_mech.Vfuel       ≈ 166.77327116515787
         @test inner_tank_mech.Shead_insul ≈ [16.42133035129676, 20.311090752967278, 24.620380536430755, 29.34797626786876]
@@ -91,7 +91,7 @@ fuse.layout.cross_section.bubble_lower_downward_shift = 0.3
 
         inner_tank_vac = TASOPT.CryoTank.size_inner_tank(fuse, fuse_tank, fuse_tank.t_insul)
 
-        @test inner_tank_vac.Wtank       ≈ 24229.845334360776
+        @test inner_tank_vac.Wtank       ≈ 24003.269280331166
         @test inner_tank_vac.Winsul_sum  ≈ 0.0
         @test inner_tank_vac.Vfuel       ≈ 166.77327116515787
         @test inner_tank_vac.Shead_insul ≈ [25.483812169139977, 27.21328988831087]
@@ -109,10 +109,10 @@ fuse.layout.cross_section.bubble_lower_downward_shift = 0.3
         @test Ninterm ≈ Ninterm_check
 
         outer_tank_vac = TASOPT.CryoTank.size_outer_tank(fuse, fuse_tank, Winner_tot, l_cyl, Ninterm_check)
-        @test outer_tank_vac.Wtank   ≈ 87481.40843690369
+        @test outer_tank_vac.Wtank   ≈ 87480.86746096004
         @test outer_tank_vac.Wcyl    ≈ 31381.827647692957
         @test outer_tank_vac.Whead   ≈ 13786.613724211644
-        @test outer_tank_vac.Wstiff  ≈ 20573.498028341648
+        @test outer_tank_vac.Wstiff  ≈ 20573.006232029245
         @test outer_tank_vac.Souter  ≈ 171.6223477616751
         @test outer_tank_vac.Shead   ≈ 26.90237940128641
         @test outer_tank_vac.Scyl    ≈ 117.81758895910225
@@ -122,12 +122,27 @@ fuse.layout.cross_section.bubble_lower_downward_shift = 0.3
 
     end
     
+    @testset "outer vessel uses outer_material instead of inner_material" begin
+        ft = deepcopy(fuse_tank)
+        ft.outer_material = StructuralAlloy("Ti-6242") # deliberately different from inner_material
+        out_ti = TASOPT.CryoTank.size_outer_tank(fuse, ft, 7e4, 10.0, 1.0)
+        ft.outer_material = StructuralAlloy("Al-2219-T87")
+        out_al = TASOPT.CryoTank.size_outer_tank(fuse, ft, 7e4, 10.0, 1.0)
+        @test out_ti.Wtank != out_al.Wtank # would be equal if inner_material were read
+    end
+
     @testset "Stringer sizing" begin
         θ = 85 * pi /180
         outputs_bendM = TASOPT.CryoTank.stiffeners_bendingM(θ)
-        outputs_bendM_check = [1.1749999999999998, 0.09494892091249901]
+        outputs_bendM_check = [1.17, 0.0949444682878014]
         for i in 1:length(outputs_bendM)
             @test outputs_bendM[i] ≈ outputs_bendM_check[i]
+        end
+
+        #Compare k_max with a ring solution derived independently of Barron (1985) Eqs. (7.4) and (7.5)
+        for (θdeg, kexact) in [(30.0, 0.46833), (45.0, 0.30833), (60.0, 0.21810)]
+            _, kmax = TASOPT.CryoTank.stiffeners_bendingM(θdeg * pi / 180)
+            @test kmax ≈ kexact rtol = 1e-4
         end
 
         θ1 = 45 * pi /180
