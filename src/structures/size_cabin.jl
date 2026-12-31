@@ -334,6 +334,11 @@ function optimize_double_decker_cabin(fuse)
     
     (minf,xopt,ret) = NLopt.optimize(opt, initial_x) #Solve optimization problem
 
+    #If no layout is feasible, NLopt returns the initial guess without throwing an error
+    if minf >= 1e6 || MinCargoHeightConst(xopt, fuse) > 1e-5 || MinCabinHeightConst(xopt, fuse) > 1e-5
+        error("No double-decker layout meets the minimum cargo hold and upper cabin heights for a fuselage radius of $(fuse.layout.radius) m")
+    end
+
     #Evaluate number of passengers per row in main cabin
     _, seats_per_row_main = find_double_decker_cabin_length(xopt, fuse)
 
