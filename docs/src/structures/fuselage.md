@@ -204,6 +204,55 @@ figure 2.
      Hence, no generality is lost with this multiple-bubble
      cross-section model.
 
+!!! details "📖 Derivation - Horizontal-axis bending inertia"
+
+     This derivation gives the closed form of $I_{\rm hshell}$ above. The
+     subscripts are dropped here: $R = R_{\rm fuse}$, $t = t_{\rm shell}$,
+     $n = n_{\rm fweb}$, and $d = \Delta R_{\rm fuse}/2$ is the vertical
+     distance from the center of the section to each bubble center.
+
+     ![Skin arcs](../assets/shell_inertia_arcs.svg)
+
+     A skin point at angle $\theta$ is at height $z = R\sin\theta + d$, and a
+     skin element has area ${\rm d}A = t R \,{\rm d}\theta$. The inertia is
+     $\int z^2 \,{\rm d}A$, where
+
+     $$z^2 = R^2 \sin^2\theta + 2 R d \sin\theta + d^2$$
+
+     **Outer arcs.** Every section has four outer arcs, from $\theta = 0$ to
+     $\pi/2$, with or without webs. The integrals of $\sin^2\theta$,
+     $\sin\theta$ and $1$ are $\pi/4$, $1$ and $\pi/2$, so
+
+     $$I_{\rm outer} = \left( \pi R^2 + 8 R d + 2\pi d^2 \right) R\, t$$
+
+     **Inner arcs.** Each web adds four inner arcs, from $\theta = \pi/2$ to
+     $\pi/2 + \theta_{\rm fb}$. The same three integrals are
+     $\theta_{\rm fb}/2 + \sin(2\theta_{\rm fb})/4$, $\sin\theta_{\rm fb}$ and
+     $\theta_{\rm fb}$, so
+
+     $$I_{\rm inner} = n \left[ (2\theta_{\rm fb} + \sin 2\theta_{\rm fb}) R^2 + 8 \sin\theta_{\rm fb}\, R d + 4 \theta_{\rm fb}\, d^2 \right] R\, t$$
+
+     **Webs.** Each web extends from $z = -(h_{\rm fb} + d)$ to $h_{\rm fb} + d$, so
+
+     $$I_{\rm web} = \frac{2}{3}\, n\, (h_{\rm fb} + d)^3\, t_{\rm fweb}$$
+
+     $I_{\rm hshell}$ is the sum of the three parts. A single bubble has
+     $n = 0$, and only the outer arcs remain:
+
+     $$I_{\rm hshell} = \left( \pi R^2 + 8 R d + 2\pi d^2 \right) R\, t$$
+
+     The straight side walls between the upper and lower arcs are neglected.
+     The walls add $4 d^3 t/3$, which is 0.03% of $I_{\rm hshell}$ for the
+     default aircraft.
+
+     **Difference from the TASOPT 2.16 document.** Eq. (9) of the document has
+     $8\, n_{\rm fweb} \cos\theta_{\rm fb}\, (\Delta R_{\rm fuse}/2)\, R_{\rm fuse}$
+     in place of
+     $8 \left( 1 + n_{\rm fweb} \sin\theta_{\rm fb} \right) (\Delta R_{\rm fuse}/2)\, R_{\rm fuse}$.
+     The two forms agree for $n_{\rm fweb} = 1$ and $w_{\rm fb} = 0$, which is
+     how the Fortran code represents a single bubble. TASOPT.jl uses
+     $n_{\rm fweb} = 0$ for a single bubble.
+
 ### Pressure shell loads
 
 The pressurization load from the $\Delta p$ pressure difference produces
