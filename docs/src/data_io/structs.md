@@ -58,6 +58,7 @@ aerodynamics.airfoil
 ```@docs
 
 TASOPT.materials.StructuralAlloy
+TASOPT.materials.CompositeLaminate
 TASOPT.materials.Conductor
 TASOPT.materials.Insulator                                                                
 TASOPT.materials.ThermalInsulator

@@ -34,7 +34,7 @@ These are the key functions that are used while reading an aircraft model defini
 
 ### Public configuration types and enums
 
-- [`StructuralAlloy`](@ref TASOPT.materials.StructuralAlloy), [`Conductor`](@ref TASOPT.materials.Conductor), [`Insulator`](@ref TASOPT.materials.Insulator), [`ThermalInsulator`](@ref TASOPT.materials.ThermalInsulator)
+- [`StructuralAlloy`](@ref TASOPT.materials.StructuralAlloy), [`Conductor`](@ref TASOPT.materials.Conductor), [`Insulator`](@ref TASOPT.materials.Insulator), [`ThermalInsulator`](@ref TASOPT.materials.ThermalInsulator), [`CompositeLaminate`](@ref TASOPT.materials.CompositeLaminate)
 - [`EngineLocation`](@ref), [`PropSysArch`](@ref), [`WingMove`](@ref), [`FuelType`](@ref), [`TrimVar`](@ref), [`TailSizing`](@ref)
 
 ### Unit conversion and constants
