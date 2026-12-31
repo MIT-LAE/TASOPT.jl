@@ -122,6 +122,15 @@ fuse.layout.cross_section.bubble_lower_downward_shift = 0.3
 
     end
     
+    @testset "outer vessel uses outer_material instead of inner_material" begin
+        ft = deepcopy(fuse_tank)
+        ft.outer_material = StructuralAlloy("Ti-6242") # deliberately different from inner_material
+        out_ti = TASOPT.CryoTank.size_outer_tank(fuse, ft, 7e4, 10.0, 1.0)
+        ft.outer_material = StructuralAlloy("Al-2219-T87")
+        out_al = TASOPT.CryoTank.size_outer_tank(fuse, ft, 7e4, 10.0, 1.0)
+        @test out_ti.Wtank != out_al.Wtank # would be equal if inner_material were read
+    end
+
     @testset "Stringer sizing" begin
         θ = 85 * pi /180
         outputs_bendM = TASOPT.CryoTank.stiffeners_bendingM(θ)
