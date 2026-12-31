@@ -30,7 +30,7 @@ using Random
                           xeng)
     
     out = [fuselage.skin.thickness, fuselage.cone.thickness, 
-            fuselage.layout.thickness_webs, fuselage.floor.thickness, 
+            fuselage.layout.web_thickness, fuselage.floor.thickness, 
             fuselage.bendingmaterial_h.weight.x, fuselage.bendingmaterial_v.weight.x,
             fuselage.shell.EIh, fuselage.bendingmaterial_h.EIh,
             fuselage.shell.EIv, fuselage.bendingmaterial_v.EIh,
@@ -50,13 +50,13 @@ for i in 1:length(out)
 end
 
 # Shell bending inertia with a downward shift of the lower bubbles, against numerical integration of the skin arcs
-  input = TOML.parsefile(joinpath(TASOPT.__TASOPTroot__, "../example/defaults/default_input.toml"))
+  input = TASOPT.TOML.parsefile(joinpath(TASOPT.__TASOPTroot__, "../example/defaults/default_input.toml"))
   for (n_bubbles, y_offset) in ((1, 0.0), (2, 0.93), (3, 0.93))
     geometry = input["Fuselage"]["Geometry"]
     geometry["number_of_bubbles"] = n_bubbles
     geometry["y_offset"] = y_offset
     path = joinpath(mktempdir(), "bubbles.toml")
-    open(io -> TOML.print(io, input), path, "w")
+    open(io -> TASOPT.TOML.print(io, input), path, "w")
     fuse_bubble = TASOPT.read_aircraft_model(path).fuselage
     TASOPT.fusew!(fuse_bubble, Nland, Wpaymax, Wengtail, nftanks,
                   Waftfuel, Wftank_single, ltank, xftank_fuse, tank_placement, Δp,

@@ -54,8 +54,6 @@ $TYPEDFIELDS
     n_webs::Int64 = 1
     """Skin thickness [m]"""
     skin_thickness::Float64 = 0.0
-    """Web thickness [m]"""
-    web_thickness::Float64 = 0.0
 end
 
 # Trying to access these properties form a SingleBubble just gives
@@ -64,8 +62,6 @@ function Base.getproperty(obj::SingleBubble, sym::Symbol)
     if sym === :n_webs
         return 0
     elseif sym === :bubble_center_y_offset
-        return 0.0
-    elseif sym === :web_thickness
         return 0.0
     elseif sym === :perimeter
         return get_perimeter(obj)
@@ -102,8 +98,8 @@ $TYPEDFIELDS
 @kwdef mutable struct FuselageLayout{CS<:AbstractCrossSection} <: AbstractLayout
     """Cross section definition"""
     cross_section::CS = CS()
-    """Thickness of webs """
-    thickness_webs::Float64 = 0.0
+    """Web thickness [m]"""
+    web_thickness::Float64 = 0.0
     """X position of nose [m]"""
     x_nose::Float64 = 0.0
     """X position of pressure shell forward [m]"""
